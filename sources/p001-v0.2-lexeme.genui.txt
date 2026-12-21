@@ -1,0 +1,416 @@
+# 05/15 · lexeme
+
+<caption>Vocabulary Camp · P-001 v0.2 Revised</caption>
+
+{@body const chunks=["An abstract unit","of vocabulary","that may have several word forms"]}
+{@body const original=chunks.join(" ")}
+{@body const words=original.split(" ")}
+{@body const ranges=[[0,3],[3,5],[5,11]]}
+{@body const spans=[[0,11,0,"NP"],[0,1,1,"Det"],[1,2,1,"Modifier"],[2,3,1,"Head"],[3,5,1,"PP"],[5,11,1,"Relative clause"],[3,4,2,"P"],[4,5,2,"NP"],[5,6,2,"Marker"],[6,11,2,"Clause · S gap"],[6,11,3,"VP"],[6,7,4,"Modal"],[7,8,4,"V"],[8,11,4,"Object · NP"],[8,9,5,"Det"],[9,10,5,"Modifier"],[10,11,5,"Head"]]}
+{@body const widths=words.map(w=>Math.max(68,w.length*9+24))}
+{@body const xx=i=>10+widths.slice(0,i).reduce((a,b)=>a+b,0)}
+{@body const W=xx(words.length)+10}
+{@body const clean=s=>s.toLowerCase().replace(/[.,!?;:]/g,"").trim().replace(/\s+/g," ")}
+{@body const [phase,setPhase]=DIL.useState("puzzle")}
+{@body const [order,setOrder]=DIL.useState([])}
+{@body const [checked,setChecked]=DIL.useState(false)}
+{@body const [pHistory,setPHistory]=DIL.useState([])}
+{@body const [draft,setDraft]=DIL.useState(original)}
+{@body const [treeHistory,setTreeHistory]=DIL.useState("")}
+{@body const [tokens,setTokens]=DIL.useState(words.map(()=>""))}
+{@body const [tokenChecked,setTokenChecked]=DIL.useState(false)}
+{@body const [tokenHistory,setTokenHistory]=DIL.useState([])}
+{@body const [level,setLevel]=DIL.useState(0)}
+{@body const [answer,setAnswer]=DIL.useState("")}
+{@body const [rChecked,setRChecked]=DIL.useState(false)}
+{@body const [history,setHistory]=DIL.useState([])}
+{@body const [feedback,setFeedback]=DIL.useState("")}
+{@body const puzzleCorrect=order.join(",")==="0,1,2"}
+{@body const syntaxVisible=phase==="diagram"||(phase==="recall"&&level===0)}
+{@body const parsed=DIL.useMemo(()=>{let root={parts:[]},stack=[root],buf="",bad=0;const flush=()=>{if(buf.trim())stack[stack.length-1].parts.push(buf.trim());buf=""};for(const c of draft){if(c==="["){flush();const n={parts:[],closed:false};stack[stack.length-1].parts.push(n);stack.push(n)}else if(c==="]"){flush();if(stack.length>1){stack.pop().closed=true}else{bad++;root.parts.push("]")}}else buf+=c}flush();const lines=[];const walk=(n,d)=>{if(typeof n==="string"){lines.push({depth:d,value:n});return}if(n.parts.every(p=>typeof p==="string")){lines.push({depth:d,value:"["+n.parts.join(" ")+(n.closed?"]":"")});return}let p=[...n.parts];let first=typeof p[0]==="string"?p.shift():"";lines.push({depth:d,value:"["+first});p.forEach(v=>walk(v,d+1));if(n.closed)lines.push({depth:d,value:"]"})};root.parts.forEach(n=>walk(n,0));return {lines,bad:bad+stack.length-1}},[draft])}
+{@body const intact=clean(draft.replace(/\[(?:NP|PP|RC|VP|AdjP|S|V|O|C|A|M|Det|Head|Rel|P|Marker|Predicate|Modifier|Clause)\b\s*/g," ").replace(/[\[\]]/g," "))===clean(original)}
+<card gap={3}>
+  <row align="center">
+    <caption>Sentence Lab · Guided Training</caption>
+    <spacer/>
+    <caption>05/15</caption>
+  </row>
+  <box height="5px" radius="full" background="surface-tertiary" clip>
+    <box height="5px" background="#0d9488" width={`${({puzzle:1,syntax:2,understand:3,diagram:4,recall:5,explain:5.5,done:6}[phase])/6*100}%`}/>
+  </box>
+  <title size="2xl" textAlign="center">lexeme</title>
+  <caption textAlign="center">/ˈleksiːm/ · noun</caption>
+  {#if phase==="puzzle"}
+    <caption>Stage 01 · Chunk Reconstruction</caption>
+    <box border radius="md" padding={3} minHeight={90}>
+      {#if order.length===0}
+        <caption>Reconstruct the English definition.</caption>
+      {:else}
+        <row wrap="wrap" gap={1}>
+          {#each order as n,i}
+            <button variant="outline" size="sm" onClick={()=>{setOrder(old=>old.filter((_,j)=>i!==j));setChecked(false)}}>{chunks[n]}</button>
+          {/each}
+        </row>
+      {/if}
+    </box>
+    <row wrap="wrap" gap={2}>
+      {#each [2,0,1] as n}
+        {#if !order.includes(n)}
+          <button variant="outline" onClick={()=>{setOrder(old=>[...old,n]);setChecked(false)}}>{chunks[n]}</button>
+        {/if}
+      {/each}
+    </row>
+    {#if checked}
+      <text color={puzzleCorrect?"success":"warning"}>{puzzleCorrect?"Reconstruction matched.":"Try rearranging the chunks."}</text>
+    {/if}
+    <row>
+      <button variant="ghost" onClick={()=>{setOrder([]);setChecked(false)}}>Reset</button>
+      <spacer/>
+      {#if checked&&puzzleCorrect}
+        <button onClick={()=>setPhase("syntax")}>进入句法分析 <icon name="arrow-right" size="sm"/></button>
+      {:else}
+        <button disabled={order.length!==3} onClick={()=>{setChecked(true);setPHistory(old=>[...old,{order:[...order],matched:puzzleCorrect}])}}>Check</button>
+      {/if}
+    </row>
+  {:else if phase==="syntax"}
+    <caption>Stage 02 · Active Syntax Deconstruction</caption>
+    <box background="surface-tertiary" radius="md" padding={3}>{original}.</box>
+    在原文中加入括号，标注你能够识别的句法结构。
+    <popover>
+      <popover-trigger>
+        <row align="center">
+          <icon name="book-open" size="sm"/>
+          <text color="secondary" size="sm">查看括号书写规则</text>
+          <icon name="chevron-down" size="xs"/>
+        </row>
+      </popover-trigger>
+      <popover-content>
+        <text preserveWhitespace>{`[S She]\n[V reads]\n[O books\n    [M about history]\n]`}</text>
+        <caption>嵌套表示包含关系。允许使用 Function 和 Form 标签。</caption>
+      </popover-content>
+    </popover>
+    <label>Input · 你的括号分析</label>
+    <textarea value={draft} onChange={setDraft} rows={6} autoResize/>
+    <row align="center">
+      <caption>Live Preview</caption>
+      <spacer/>
+      <button variant="ghost" size="sm" onClick={()=>setDraft(original)}>重置原文</button>
+    </row>
+    <box background="surface-tertiary" radius="md" padding={3} gap={1} scrollable>
+      {#each parsed.lines as line}
+        <row gap={0} align="start">
+          <box width={`${line.depth*18}px`}/>
+          <text preserveWhitespace size="sm">{line.value}</text>
+        </row>
+      {/each}
+    </box>
+    <row wrap="wrap">
+      <text size="sm" color={parsed.bad===0?"success":"warning"}>{parsed.bad===0?"括号配对正常":`未配对括号：${parsed.bad}`}</text>
+      <spacer/>
+      <text size="sm" color={intact?"success":"warning"}>{intact?"原文保留":"原文或标签需要检查"}</text>
+    </row>
+    <button block onClick={()=>{setTreeHistory(draft);setPhase("understand")}}>提交我的结构 · 查看教师讲解</button>
+  {:else if phase==="understand"||phase==="explain"}
+    {#if phase==="explain"}
+      <caption>Stage 05+ · Consolidated Feedback</caption>
+      <box background="surface-tertiary" radius="md" padding={3}>
+        **Reference Definition**
+
+        {original}.
+      </box>
+      {#each history as h,i}
+        <box border radius="md" padding={3}>
+          <row align="center">
+            **Attempt {i+1}**
+            <spacer/>
+            <icon name={h.matched?"check-circle":"minus-circle"} color={h.matched?"success":"warning"}/>
+          </row>
+          {h.answer||"（空白）"}
+          {#if !h.matched}
+            <caption>原文位置匹配检查</caption>
+            <row wrap="wrap" gap={1}>
+              {#each words as w,j}
+                <text highlight={clean(h.answer).split(" ")[j]!==clean(w)?"#eab30835":undefined}>{w}</text>
+              {/each}
+            </row>
+          {/if}
+        </box>
+      {/each}
+      <caption>以上为逐字匹配检查，不代表语义或语法评分。</caption>
+      <divider/>
+      **Revisit · 重温之前的讲解**
+    {:else}
+      <caption>Stage 03 · Understand</caption>
+    {/if}
+    <title size="lg">Reference Structure</title>
+    <box background="surface-tertiary" radius="md" padding={3} gap={1}>
+      {#each [[0,"[NP"],[1,"[Det An]"],[1,"[M abstract]"],[1,"[Head unit]"],[1,"[PP"],[2,"[P of]"],[2,"[NP vocabulary]"],[1,"]"],[1,"[RC"],[2,"[Marker that]"],[2,"[Clause"],[3,"[S — gap]"],[3,"[VP"],[4,"[Modal may]"],[4,"[V have]"],[4,"[O: NP"],[5,"[Det several]"],[5,"[M word]"],[5,"[Head forms]"],[4,"]"],[3,"]"],[2,"]"],[1,"]"],[0,"]"]] as a}
+        <row gap={0}>
+          <box width={`${a[0]*16}px`}/>
+          <text size="sm" preserveWhitespace>{a[1]}</text>
+        </row>
+      {/each}
+    </box>
+    整个定义是 NP，unit 是中心语。of vocabulary 指明这种单位所属的领域。关系从句修饰 unit，说明这种抽象单位可以具有多个具体词形。
+    <box border radius="md" padding={2} scrollable>
+      <caption>Flattened Syntax Tree · Chunk + Syntax</caption>
+      <svg viewBox={`0 0 ${W} 251`} width={`${W}px`}>
+        {#each spans as s}
+          <rect x={xx(s[0])+2} y={5+s[2]*29} width={xx(s[1])-xx(s[0])-4} height="23" rx="4" stroke="#64748b" fill="#64748b" fillOpacity=".07"/>
+          <text x={(xx(s[0])+xx(s[1]))/2} y={20+s[2]*29} fontSize="11" textAnchor="middle" fill="currentColor">{s[3]}</text>
+        {/each}
+        {#each ranges as r,i}
+          <rect x={xx(r[0])+2} y="197" width={xx(r[1])-xx(r[0])-4} height="37" rx="7" stroke="#0d9488" fill="#0d9488" fillOpacity=".05"/>
+          <text x={(xx(r[0])+xx(r[1]))/2} y="247" fontSize="10" textAnchor="middle" fill="#0d9488">{i+1}</text>
+        {/each}
+        {#each words as w,i}
+          <text x={xx(i)+widths[i]/2} y="220" fontSize="12" textAnchor="middle" fill="currentColor">{w}</text>
+        {/each}
+      </svg>
+    </box>
+    <popover>
+      <popover-trigger>
+        <row align="center">
+          <icon name="file-text" size="sm"/>
+          <text size="sm" color="secondary">对照我的原始括号分析</text>
+          <icon name="chevron-down" size="xs"/>
+        </row>
+      </popover-trigger>
+      <popover-content>
+        <text preserveWhitespace>{treeHistory}</text>
+      </popover-content>
+    </popover>
+    <caption>教师树采用简化教学分析；自动检查不判断句法分析的正确性。</caption>
+    <divider/>
+    <title size="lg">Lexical Anatomy</title>
+    <box border radius="md" padding={3} gap={2}>
+      **01 · An abstract unit**
+      <svg viewBox="0 0 320 190" width="100%">
+        <rect x="80" y="8" width="160" height="56" rx="8" stroke="#0d9488" fill="#0d9488" fillOpacity=".07"/>
+        <text x="160" y="31" fontSize="17" textAnchor="middle" fill="currentColor">WALK</text>
+        <text x="160" y="49" fontSize="11" textAnchor="middle" fill="#0d9488">One abstract lexeme</text>
+        {#each ["walk","walks","walked","walking"] as w,i}
+          <path d={`M160 64 L${42+i*79} 116`} stroke="#64748b" fill="none"/>
+          <rect x={5+i*79} y="116" width="74" height="34" rx="5" stroke="#64748b" fill="#64748b" fillOpacity=".05"/>
+          <text x={42+i*79} y="137" fontSize="12" textAnchor="middle" fill="currentColor">{w}</text>
+        {/each}
+        <text x="160" y="178" fontSize="12" textAnchor="middle" fill="currentColor">Four distinct word forms</text>
+      </svg>
+      abstract 指抽象的，而不是某一个具体出现的词形。
+
+      WALK 是一个动词 lexeme；walk、walks、walked、walking 是它的不同 word forms。大写 WALK 是语言学中用于指代抽象词位的一种书写约定。
+    </box>
+    <box border radius="md" padding={3} gap={2}>
+      **02 · Of vocabulary**
+      <svg viewBox="0 0 320 164" width="100%">
+        <rect x="5" y="5" width="310" height="151" rx="10" stroke="#64748b" fill="#64748b" fillOpacity=".04"/>
+        <text x="160" y="25" fontSize="13" textAnchor="middle" fill="currentColor">Vocabulary</text>
+        {#each ["WALK","CHILD","HAPPY","BOOK","SPEAK","QUICK"] as w,i}
+          <rect x={15+i%3*98} y={40+Math.floor(i/3)*52} width="94" height="39" rx="6" stroke={i===0?"#0d9488":"#64748b"} fill={i===0?"#0d9488":"#64748b"} fillOpacity=".06"/>
+          <text x={62+i%3*98} y={64+Math.floor(i/3)*52} fontSize="12" textAnchor="middle" fill="currentColor">{w}</text>
+        {/each}
+      </svg>
+      vocabulary 是词汇的集合，lexeme 是其中的抽象词汇单位。中文语言学术语通常译为“词位”或“词汇单位”。
+
+      <row align="center" justify="center" gap={1}>
+        {#each ["lex","e","m","e"] as w,i}
+          <box border radius="sm" padding={2} background={i===1||i===3?"#0d948818":"surface-tertiary"}>
+            <title size="lg">{w}</title>
+          </box>
+        {/each}
+      </row>
+      <caption textAlign="center">lexeme /ˈleksiːm/ → lexemes /ˈleksiːmz/</caption>
+      注意书写中的两个 e。这里特意保留上一词暴露出的拼写难点。
+    </box>
+    <box border radius="md" padding={3} gap={2}>
+      **03 · That may have several word forms**
+      <svg viewBox="0 0 320 177" width="100%">
+        {#each [{x:5,w:98,t:"CHILD",a:"child",b:"children"},{x:111,w:98,t:"WALK",a:"walk",b:"walked"},{x:217,w:98,t:"THE",a:"the",b:""}] as a}
+          <rect x={a.x} y="5" width={a.w} height="42" rx="6" stroke="#0d9488" fill="#0d9488" fillOpacity=".05"/>
+          <text x={a.x+a.w/2} y="31" fontSize="13" textAnchor="middle" fill="currentColor">{a.t}</text>
+          <path d={`M${a.x+a.w/2} 47 v22`} stroke="#64748b"/>
+          <rect x={a.x} y="69" width={a.w} height="30" rx="4" stroke="#64748b" fill="none"/>
+          <text x={a.x+a.w/2} y="88" fontSize="12" textAnchor="middle" fill="currentColor">{a.a}</text>
+          {#if a.b}
+            <rect x={a.x} y="106" width={a.w} height="30" rx="4" stroke="#64748b" fill="none"/>
+            <text x={a.x+a.w/2} y="125" fontSize="12" textAnchor="middle" fill="currentColor">{a.b}</text>
+          {/if}
+        {/each}
+        <text x="160" y="163" fontSize="11" textAnchor="middle" fill="currentColor">Multiple forms are possible, not obligatory.</text>
+      </svg>
+      may 非常重要：并不是每个 lexeme 都有多个屈折词形。THE 就没有单复数或时态变化。
+
+      CHILD 的 child 和 children 也说明，属于同一个 lexeme 的词形不必通过规则的后缀变化产生。
+      <svg viewBox="0 0 320 115" width="100%">
+        <rect x="5" y="5" width="310" height="27" rx="4" stroke="#64748b" fill="none"/>
+        <text x="160" y="23" fontSize="12" textAnchor="middle" fill="currentColor">VP</text>
+        {#each [{x:5,w:57,t:"may",l:"Modal"},{x:66,w:57,t:"have",l:"V"},{x:127,w:188,t:"several word forms",l:"Object · NP"}] as a}
+          <rect x={a.x} y="42" width={a.w} height="30" rx="4" stroke="#64748b" fill="#64748b" fillOpacity=".06"/>
+          <text x={a.x+a.w/2} y="61" fontSize="12" textAnchor="middle" fill="currentColor">{a.t}</text>
+          <text x={a.x+a.w/2} y="92" fontSize="11" textAnchor="middle" fill="currentColor">{a.l}</text>
+        {/each}
+      </svg>
+      may 表示可能性，have 引出宾语 several word forms。这里 word 是名词作修饰语，forms 是中心语。
+    </box>
+    <divider/>
+    <title size="lg">Context · SIEG</title>
+    **Lexemes belong to clusters that have strikingly different grammatical properties.**
+    <svg viewBox="0 0 320 231" width="100%">
+      {#each [{x:5,t:"walked"},{x:110,t:"children"},{x:215,t:"books"}] as a}
+        <rect x={a.x} y="5" width="100" height="33" rx="5" stroke="#64748b" fill="none"/>
+        <text x={a.x+50} y="26" fontSize="12" textAnchor="middle" fill="currentColor">{a.t}</text>
+        <path d={`M${a.x+50} 38 v25`} stroke="#64748b"/>
+      {/each}
+      {#each [{x:5,t:"WALK"},{x:110,t:"CHILD"},{x:215,t:"BOOK"}] as a}
+        <rect x={a.x} y="63" width="100" height="37" rx="5" stroke="#0d9488" fill="#0d9488" fillOpacity=".05"/>
+        <text x={a.x+50} y="86" fontSize="13" textAnchor="middle" fill="currentColor">{a.t}</text>
+      {/each}
+      <path d="M55 100 V146 M160 100 L215 146 M265 100 L215 146" stroke="#64748b" fill="none"/>
+      <rect x="5" y="146" width="100" height="44" rx="6" stroke="#2563eb" fill="#2563eb" fillOpacity=".06"/>
+      <rect x="110" y="146" width="205" height="44" rx="6" stroke="#9333ea" fill="#9333ea" fillOpacity=".06"/>
+      <text x="55" y="173" fontSize="13" textAnchor="middle" fill="currentColor">Verb</text>
+      <text x="212" y="173" fontSize="13" textAnchor="middle" fill="currentColor">Noun</text>
+      <text x="160" y="217" fontSize="11" textAnchor="middle" fill="currentColor">Word forms → Lexemes → Lexical categories</text>
+    </svg>
+    这就是 §2.1.1 中非常重要的三个抽象层级。作者要分类的是 lexemes，而不是把每一个屈折词形都当成独立的词汇单位。
+    <box scrollable>
+      <svg viewBox="0 0 660 152" width="660px">
+        {#each [{x:5,w:650,y:5,t:"Clause"},{x:5,w:83,y:38,t:"Subject · NP"},{x:92,w:563,y:38,t:"Predicate · VP"},{x:92,w:75,y:71,t:"V"},{x:171,w:484,y:71,t:"PP · Complement"},{x:171,w:34,y:103,t:"P"},{x:209,w:446,y:103,t:"NP"}] as a}
+          <rect x={a.x} y={a.y} width={a.w} height="25" rx="4" stroke="#64748b" fill="#64748b" fillOpacity=".06"/>
+          <text x={a.x+a.w/2} y={a.y+16} fontSize="11" textAnchor="middle" fill="currentColor">{a.t}</text>
+        {/each}
+        {#each [{x:46,t:"Lexemes"},{x:130,t:"belong"},{x:188,t:"to"},{x:432,t:"clusters that have strikingly different grammatical properties"}] as a}
+          <text x={a.x} y="144" fontSize="11" textAnchor="middle" fill="currentColor">{a.t}</text>
+        {/each}
+      </svg>
+    </box>
+    Lexemes 是主语 NP，belong 是谓语 VP 的动词中心语，to clusters ... 是它的 PP 补足语。
+    {#if phase==="understand"}
+      <button block onClick={()=>setPhase("diagram")}>生成 Chunk + Syntax 示意图 <icon name="arrow-right" size="sm"/></button>
+    {:else}
+      <button block onClick={()=>setPhase("done")}>查看本轮报告</button>
+    {/if}
+  {:else if phase==="diagram"||phase==="recall"}
+    {#if phase==="diagram"}
+      <caption>Stage 04 · Integrated Diagram</caption>
+      <box background="surface-tertiary" radius="md" padding={3}>{original}.</box>
+      对照原文，逐词填写下方的 Chunk 空格。输入内容将实时出现在双层结构图中。
+    {:else}
+      <caption>Stage 05 · Scaffold Fading · {level===0?"Chunk + Syntax":level===1?"Chunk only":"Independent"}</caption>
+    {/if}
+    {#if phase==="diagram"||level!==2}
+      <box border radius="md" padding={2} scrollable>
+        <svg viewBox={`0 0 ${W} ${syntaxVisible?251:66}`} width={`${W}px`}>
+          {#if syntaxVisible}
+            {#each spans as s}
+              <rect x={xx(s[0])+2} y={5+s[2]*29} width={xx(s[1])-xx(s[0])-4} height="23" rx="4" stroke="#64748b" fill="#64748b" fillOpacity=".07"/>
+              <text x={(xx(s[0])+xx(s[1]))/2} y={20+s[2]*29} fontSize="11" textAnchor="middle" fill="currentColor">{s[3]}</text>
+            {/each}
+            {#each ranges as r}
+              <path d={`M${xx(r[0])} 180 V195 M${xx(r[1])} 180 V195`} stroke="#64748b" strokeDasharray="2 3"/>
+            {/each}
+          {/if}
+          {#each ranges as r,i}
+            <rect x={xx(r[0])+2} y={syntaxVisible?197:5} width={xx(r[1])-xx(r[0])-4} height="37" rx="7" stroke="#64748b" fill="#64748b" fillOpacity=".07"/>
+            <text x={(xx(r[0])+xx(r[1]))/2} y={syntaxVisible?247:57} fontSize="10" textAnchor="middle" fill="currentColor">{i+1}</text>
+          {/each}
+          {#if phase==="diagram"}
+            {#each words as w,i}
+              <text x={xx(i)+widths[i]/2} y="220" fontSize="11" textAnchor="middle" fill={tokenChecked&&clean(tokens[i])!==clean(w)?"#b7791f":"currentColor"}>{tokens[i]||"___"}</text>
+            {/each}
+          {/if}
+        </svg>
+      </box>
+      <caption>{syntaxVisible?"上方：句法单位及其层级。下方：独立的 Chunk 单位。":"仅保留空白 Chunk 方块。"} 可横向滚动查看长图。</caption>
+    {:else}
+      <box background="surface-tertiary" radius="md" padding={4} align="center" minHeight={75}>
+        <title size="xl">lexeme</title>
+        <caption>No scaffolds.</caption>
+      </box>
+    {/if}
+    {#if phase==="diagram"}
+      {#each ranges as r,j}
+        <box border radius="md" padding={2} gap={2}>
+          <caption>Chunk {j+1}</caption>
+          <row wrap="wrap" gap={1}>
+            {#each words.slice(r[0],r[1]) as w,k}
+              <box width="90px" gap={1}>
+                <input size="sm" value={tokens[r[0]+k]} invalid={tokenChecked&&clean(tokens[r[0]+k])!==clean(w)} onChange={v=>{setTokens(old=>old.map((t,i)=>i===r[0]+k?v:t));setTokenChecked(false)}} placeholder={`${r[0]+k+1}`}/>
+                {#if tokenChecked}
+                  <icon name={clean(tokens[r[0]+k])===clean(w)?"check-circle":"alert-circle"} color={clean(tokens[r[0]+k])===clean(w)?"success":"warning"} size="xs"/>
+                {/if}
+              </box>
+            {/each}
+          </row>
+        </box>
+      {/each}
+      <button variant="outline" block onClick={()=>{setTokenChecked(true);setTokenHistory(old=>[...old,[...tokens]])}}>检查逐词填空</button>
+      {#if tokenChecked}
+        <caption>{tokens.filter((t,i)=>clean(t)===clean(words[i])).length}/{words.length} words matched</caption>
+        <button block onClick={()=>{setLevel(0);setAnswer("");setRChecked(false);setPhase("recall")}}>隐藏原文 · 开始三次默写</button>
+      {/if}
+    {:else}
+      <caption>Attempt {level+1}/3</caption>
+      <label>Write the complete English definition.</label>
+      <textarea value={answer} onChange={setAnswer} disabled={rChecked} rows={4}/>
+      {#if rChecked}
+        <text color={clean(answer)===clean(original)?"success":"warning"}>{clean(answer)===clean(original)?"Exact reconstruction matched.":"Different from the original wording."}</text>
+        <caption>保留本次作答，暂不展示正确答案。</caption>
+        <button block onClick={()=>{setAnswer("");setRChecked(false);if(level===2)setPhase("explain");else setLevel(level+1)}}>{level===2?"查看答案 · 集中讲解":level===0?"撤掉语法单位":"撤掉 Chunk 方块"} <icon name="arrow-right" size="sm"/></button>
+      {:else}
+        <button block onClick={()=>{setRChecked(true);setHistory(old=>[...old,{level,answer,review:false,matched:clean(answer)===clean(original)}])}}>提交本次默写</button>
+        <caption>完全想不出来也可以提交空白，保留真实结果。</caption>
+      {/if}
+    {/if}
+  {:else if phase==="done"}
+    <title size="xl">Sentence Lab · Retrieval Report</title>
+    <caption>逐字匹配情况 · 忽略大小写及常规标点</caption>
+    <table>
+      <table-row>
+        <table-cell>Scaffold</table-cell>
+        <table-cell>Result</table-cell>
+      </table-row>
+      {#each ["Chunk + Syntax","Chunk only","Independent"] as name,i}
+        <table-row>
+          <table-cell>{name}</table-cell>
+          <table-cell>
+            {#if history.some(h=>h.level===i)}
+              <row align="center" gap={1}>
+                <icon name={history.find(h=>h.level===i).matched?"check-circle":"minus-circle"} color={history.find(h=>h.level===i).matched?"success":"secondary"}/>
+                <text size="sm">{history.find(h=>h.level===i).matched?"Matched":"Needs review"}</text>
+              </row>
+            {:else}
+              —
+            {/if}
+          </table-cell>
+        </table-row>
+      {/each}
+    </table>
+    <caption>Chunk 拼图错误：{pHistory.filter(p=>!p.matched).length} 次 · 逐词填空检查：{tokenHistory.length} 次</caption>
+    {#if tokenHistory.length>0}
+      <box border radius="md" padding={3}>
+        <caption>首次逐词填空</caption>
+        <title size="xl">{tokenHistory[0].filter((t,i)=>clean(t)===clean(words[i])).length}/{words.length}</title>
+        <row wrap="wrap" gap={1}>
+          {#each words as w,i}
+            <text highlight={clean(tokenHistory[0][i])!==clean(w)?"#eab30835":undefined}>{w}</text>
+          {/each}
+        </row>
+      </box>
+    {/if}
+    <divider/>
+    **Random Review · Deferred**
+    <row align="center">
+      <icon name="clock" color="secondary"/>
+      <box flex={1}>
+        <text size="sm">等待全部15词完成后统一乱序复测。</text>
+        <caption>保留三轮 Scaffold Result，供教师判断初始复测挡位。</caption>
+      </box>
+    </row>
+    <label>体验反馈</label>
+    <textarea value={feedback} onChange={setFeedback} rows={3} placeholder="括号缩进、Revisit 平摊树图、逐词填空、默写体验……"/>
+    <button block onClick={()=>GenUI.issueNewTurn("SIEG2 §2.1.1 Vocabulary Camp — P-001 v0.2 Revised · lexeme · 05/15 实验结果\nReference definition: "+original+"\nChunk puzzle: "+JSON.stringify(pHistory)+"\n学生原始括号分析: "+treeHistory+"\n逐词填空记录: "+JSON.stringify(tokenHistory)+"\n默写及支架记录: "+JSON.stringify(history)+"\nRandom Review: Deferred until all 15 words completed.\n体验反馈: "+feedback+"\n请进行教师批改，分别评估逐字匹配、语言表达正确性、句法分析及提取障碍，然后继续 06/15 predicate。保留全部修订要求。")}>提交实验记录给教师</button>
+  {/if}
+</card>
+
+<caption>本轮采用新编英译英释义及教学图示，保留此前训练流程。括号预览改为按嵌套树计算缩进，同组括号使用同一层级；尚未与 LC-009 原始源码逐行核验。Random Review 继续延后。</caption>

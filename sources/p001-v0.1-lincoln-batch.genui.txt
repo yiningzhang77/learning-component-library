@@ -1,0 +1,253 @@
+{@body const data=[
+{w:"Subject",p:["The person or thing","about which something","is being said"],tree:"[NP The person or thing\n    [M\n        [PP about which]\n        [S something]\n        [V is being said]\n    ]\n]",note:"整条定义是名词短语。about which 来自 say something about X；介词和关系代词一起提前。something 才是内部从句的主语。",s:[[0,4,0,"Nominal"],[4,10,0,"M"],[4,6,1,"about + relative"],[6,7,1,"S"],[7,10,1,"V"]]},
+{w:"Verb",p:["A word","that expresses","an action, an event","or a state"],tree:"[NP A word\n    [M\n        [S that]\n        [V expresses]\n        [O\n            an action,\n            an event\n            or a state\n        ]\n    ]\n]",note:"that 指代 a word，并承担从句的主语功能。expresses 后面的三个并列名词短语共同构成宾语。原来的 Chunk 不必在 that 和 expresses 之间拆开。",s:[[0,2,0,"Nominal"],[2,11,0,"M"],[2,3,1,"S"],[3,4,1,"V"],[4,11,1,"O"],[4,6,2,"Item 1"],[6,8,2,"Item 2"],[8,11,2,"or + Item 3"]]},
+{w:"Object",p:["A person or thing","that a transitive verb","takes","as its object"],tree:"[NP A person or thing\n    [M\n        [Rel that]\n        [S a transitive verb]\n        [V takes]\n        [as-phrase as its object]\n    ]\n]",note:"transitive 表示该用法带直接宾语。takes 后面有一个关系从句留下的空位，指向前面的 person or thing。因此不需要再插入另一个宾语。as its object 说明它所承担的角色。",s:[[0,4,0,"Nominal"],[4,12,0,"M"],[4,5,1,"Rel"],[5,8,1,"S"],[8,9,1,"V"],[9,12,1,"as-phrase"]]},
+{w:"Complement",p:["A sentence element","that completes","the predication","by describing or identifying","the subject or object"],tree:"[NP A sentence element\n    [M\n        [S that]\n        [V completes]\n        [O the predication]\n        [A by\n            [Coord describing or identifying]\n            [O the subject or object]\n        ]\n    ]\n]",note:"predication 是述谓关系，不是 prediction。by 引出完成述谓关系的方式。describing 和 identifying 共享 the subject or object；前者描述性质，后者说明身份。这里特指述谓性补语。",s:[[0,3,0,"Nominal"],[3,15,0,"M"],[3,4,1,"S"],[4,5,1,"V"],[5,7,1,"O"],[7,15,1,"A"],[7,8,2,"by"],[8,11,2,"Coordinated V"],[11,15,2,"Shared O"]]},
+{w:"Adverbial",p:["A sentence element","that adds information","about an event or situation","such as","time, place, manner, or reason"],tree:"[NP A sentence element\n    [M\n        [S that]\n        [V adds]\n        [O information\n            [M about an event or situation]\n            [Examples such as\n                time, place, manner, or reason\n            ]\n        ]\n    ]\n]",note:"adds 的宾语是 information 及其扩展部分。about 引出信息涉及的事件或情境；such as 列举信息的类别。你已经记住了末尾四项，这次重点理解中间的连接关系。",s:[[0,3,0,"Nominal"],[3,18,0,"M"],[3,4,1,"S"],[4,5,1,"V"],[5,18,1,"O"],[5,6,2,"Head"],[6,11,2,"M"],[11,18,2,"Examples"]]},
+{w:"Modifier",p:["A word, phrase, or clause","that describes","another element","or limits its meaning"],tree:"[NP A word, phrase, or clause\n    [M\n        [S that]\n        [Coord\n            [VP\n                [V describes]\n                [O another element]\n            ]\n            or\n            [VP\n                [V limits]\n                [O its meaning]\n            ]\n        ]\n    ]\n]",note:"describes 与 limits 是并列谓语中的两个动词，共享主语 that。它们各有自己的宾语。its 指向 another element，但这种语义指代不等于句法包含。",s:[[0,5,0,"Nominal"],[5,13,0,"M"],[5,6,1,"S"],[6,9,1,"VP 1"],[9,10,1,"or"],[10,13,1,"VP 2"],[6,7,2,"V"],[7,9,2,"O"],[10,11,2,"V"],[11,13,2,"O"]]}
+]}
+{@body const clean=s=>s.toLowerCase().replace(/[.,;:!?]/g,"").replace(/\s+/g," ").trim()}
+{@body const parse=s=>{const root=[],stack=[root];let unmatched=0;for(const x of (s.match(/\[|\]|[^\[\]]+/g)||[])){if(x==="["){const n=[];stack[stack.length-1].push(n);stack.push(n)}else if(x==="]"){if(stack.length>1)stack.pop();else unmatched++}else{const t=x.trim().replace(/\s+/g," ");if(t)stack[stack.length-1].push(t)}}const fmt=(arr,depth)=>arr.flatMap(n=>{const pad="    ".repeat(depth);if(typeof n==="string")return [pad+n];if(!n.some(Array.isArray))return [pad+"["+n.join(" ")+"]"];const first=typeof n[0]==="string"?n[0]:"";return [pad+"["+first,...fmt(first?n.slice(1):n,depth+1),pad+"]"]});return {lines:fmt(root,0),unmatched:unmatched+stack.length-1}}}
+{@body const [sequence,setSequence]=DIL.useState([0,1,2,3,4,5])}
+{@body const [pos,setPos]=DIL.useState(0)}
+{@body const [phase,setPhase]=DIL.useState("puzzle")}
+{@body const [order,setOrder]=DIL.useState([])}
+{@body const [pChecked,setPChecked]=DIL.useState(false)}
+{@body const [pHistory,setPHistory]=DIL.useState([])}
+{@body const [draft,setDraft]=DIL.useState(data[0].p.join(" ")+".")}
+{@body const [reference,setReference]=DIL.useState(false)}
+{@body const [treeHistory,setTreeHistory]=DIL.useState({})}
+{@body const [recallLevel,setRecallLevel]=DIL.useState(0)}
+{@body const [answer,setAnswer]=DIL.useState("")}
+{@body const [rChecked,setRChecked]=DIL.useState(false)}
+{@body const [rHistory,setRHistory]=DIL.useState([])}
+{@body const [review,setReview]=DIL.useState(false)}
+{@body const [reviewMode,setReviewMode]=DIL.useState("2")}
+{@body const [feedback,setFeedback]=DIL.useState("")}
+{@body const d=data[sequence[pos]]}
+{@body const original=d.p.join(" ")+ "."}
+{@body const puzzleCorrect=order.length===d.p.length&&order.every((x,i)=>x===i)}
+{@body const parsed=parse(draft)}
+{@body const unlabelled=draft.replace(/\[(?:NP|VP|PP|RC|Coord|Head|Nominal|Clause|Rel|Examples|as-phrase|S|V|O|C|A|M)(?=\s|\])/g,"[").replace(/[\[\]]/g," ")}
+{@body const intact=clean(unlabelled)===clean(original)}
+{@body const words=d.p.join(" ").split(" ")}
+{@body const widths=words.map(t=>Math.max(31,t.length*7+14))}
+{@body const xx=i=>widths.slice(0,i).reduce((a,b)=>a+b,0)+10}
+{@body const diagramWidth=xx(words.length)+10}
+{@body const spans=d.p.map((t,i)=>{const start=d.p.slice(0,i).join(" ").split(" ").filter(Boolean).length;return {start,end:start+t.split(" ").length,t}})}
+{@body const showSyntax=phase==="diagram"||(phase==="recall"&&recallLevel===0)}
+{@body const showWords=phase==="diagram"}
+{@body const rCorrect=clean(answer)===clean(original)}
+<card gap={3}>
+  <row align="center">
+    <caption>Sentence Lab · {review?"Random Review":"Guided Training"}</caption>
+    <spacer/>
+    <caption>{phase==="done"?6:pos+1}/6</caption>
+  </row>
+  <box height="5px" background="surface-tertiary" radius="full" clip={true}>
+    <box height="5px" background="#0d9488" width={`${(phase==="done"?6:pos)/6*100}%`}/>
+  </box>
+  {#if phase!=="done"}
+    <title size="2xl" textAlign="center">{d.w}</title>
+  {/if}
+  {#if phase==="puzzle"}
+    <caption>Stage 01 · Chunk Reconstruction</caption>
+    <box border radius="md" padding={3} minHeight={90}>
+      {#if order.length===0}
+        <caption>Reconstruct the definition.</caption>
+      {:else}
+        <row wrap="wrap" gap={1}>
+          {#each order as n,i}
+            <button variant="outline" size="sm" onClick={()=>{setOrder(old=>old.filter((_,j)=>i!==j));setPChecked(false)}}>{d.p[n]}</button>
+          {/each}
+        </row>
+      {/if}
+    </box>
+    <row wrap="wrap" gap={2}>
+      {#each d.p.map((_,i)=>d.p.length-1-i) as n}
+        {#if !order.includes(n)}
+          <button variant="outline" onClick={()=>{setOrder(old=>[...old,n]);setPChecked(false)}}>{d.p[n]}</button>
+        {/if}
+      {/each}
+    </row>
+    {#if pChecked}
+      <text color={puzzleCorrect?"success":"warning"}>{puzzleCorrect?"Reconstruction matched.":"Try rearranging the chunks."}</text>
+    {/if}
+    <row>
+      <button variant="ghost" onClick={()=>{setOrder([]);setPChecked(false)}}>Reset</button>
+      <spacer/>
+      {#if pChecked&&puzzleCorrect}
+        <button onClick={()=>{setDraft(original);setReference(false);setPhase("syntax")}}>进入句法分析 <icon name="arrow-right" size="sm"/></button>
+      {:else}
+        <button disabled={order.length!==d.p.length} onClick={()=>{setPChecked(true);setPHistory(old=>[...old,{word:d.w,order:[...order],matched:puzzleCorrect}])}}>Check</button>
+      {/if}
+    </row>
+  {:else if phase==="syntax"}
+    <caption>Stage 02 · Active Syntax Deconstruction</caption>
+    <box background="surface-tertiary" radius="md" padding={3}>{original}</box>
+    <text size="sm">在原文中加入括号。暂时只需要使用 S、V、O、C、A、M，或者不带标签的括号。不确定的结构也可以先圈出来。</text>
+    <popover>
+      <popover-trigger>
+        <row align="center"><icon name="book-open" size="sm"/><text color="secondary" size="sm">查看括号书写规则</text><icon name="chevron-down" size="xs"/></row>
+      </popover-trigger>
+      <popover-content>
+        <box gap={2}>
+          **Bracket notation**
+          <text preserveWhitespace={true}>{`[S She]
+[V reads]
+[O books
+    [M about history]
+]`}</text>
+          <caption>同级成分保持同级缩进。嵌套表示某部分属于更大的结构。</caption>
+        </box>
+      </popover-content>
+    </popover>
+    <label>Input · 你的括号分析</label>
+    <textarea value={draft} onChange={setDraft} rows={6} autoResize={true}/>
+    <row align="center">
+      <caption>Live Preview</caption>
+      <spacer/>
+      <button variant="ghost" size="sm" onClick={()=>setDraft(original)}>重置原文</button>
+    </row>
+    <box background="surface-tertiary" radius="md" padding={3} gap="2px" scrollable={true}>
+      {#each parsed.lines as line}
+        <text preserveWhitespace={true} size="sm">{line}</text>
+      {/each}
+    </box>
+    <row align="center" wrap="wrap">
+      <icon name={parsed.unmatched===0?"check-circle":"alert-circle"} color={parsed.unmatched===0?"success":"warning"} size="sm"/>
+      <caption>{parsed.unmatched===0?"括号配对正常":`未配对括号：${parsed.unmatched}`}</caption>
+      <spacer/>
+      <caption color={intact?"success":"warning"}>{intact?"原文保留":"原文或标签需要检查"}</caption>
+    </row>
+    {#if !reference}
+      <button block onClick={()=>{setTreeHistory(old=>({...old,[d.w]:{draft,balanced:parsed.unmatched===0,originalPreserved:intact}}));setReference(true)}}>提交我的结构 · 查看教师讲解</button>
+    {:else}
+      <divider/>
+      <caption>Stage 03 · Reference Structure</caption>
+      <box background="surface-tertiary" radius="md" padding={3} scrollable={true}>
+        <text preserveWhitespace={true} size="sm">{d.tree}</text>
+      </box>
+      {d.note}
+      <caption>参考树采用教学用的简化分析。实时渲染器只检查括号及文字保留情况，不自动判断语法分析是否正确。</caption>
+      <button block onClick={()=>setPhase("diagram")}>生成 Chunk + Syntax 示意图</button>
+    {/if}
+  {:else if phase==="diagram"||phase==="recall"}
+    {#if phase==="diagram"}
+      <caption>Stage 04 · Integrated Diagram</caption>
+      先观察方块与成分边界的关系，再尝试朗读或默念完整定义。
+    {:else}
+      <caption>{review?"Random Retrieval":"Stage 05 · Scaffold Fading"} · {recallLevel===0?"Chunk + Syntax":recallLevel===1?"Chunk only":"Independent"}</caption>
+    {/if}
+    {#if phase==="diagram"||recallLevel!==2}
+      <box border radius="md" padding={2} scrollable={true}>
+        <svg viewBox={`0 0 ${diagramWidth} ${showSyntax?164:66}`} width={`${diagramWidth}px`}>
+          {#if showSyntax}
+            {#each d.s as span}
+              <rect x={xx(span[0])+2} y={5+span[2]*29} width={xx(span[1])-xx(span[0])-4} height="23" rx="4" stroke={span[3]==="S"?"#2563eb":span[3]==="V"?"#dc2626":span[3]==="O"?"#0d9488":span[3]==="A"?"#b7791f":span[3]==="M"?"#9333ea":"#64748b"} fill={span[3]==="S"?"#2563eb":span[3]==="V"?"#dc2626":span[3]==="O"?"#0d9488":"#64748b"} fillOpacity=".07"/>
+              <text x={(xx(span[0])+xx(span[1]))/2} y={20+span[2]*29} textAnchor="middle" fontSize="11" fill="currentColor">{span[3]}</text>
+            {/each}
+            {#each spans as c}
+              <path d={`M${xx(c.start)} 91 V107 M${xx(c.end)} 91 V107`} stroke="#64748b" strokeDasharray="2 3" strokeOpacity=".5"/>
+            {/each}
+          {/if}
+          {#each spans as c,i}
+            <rect x={xx(c.start)+2} y={showSyntax?109:5} width={xx(c.end)-xx(c.start)-4} height="37" rx="7" stroke="#64748b" strokeWidth="1.4" fill="#64748b" fillOpacity=".07"/>
+            <text x={(xx(c.start)+xx(c.end))/2} y={showSyntax?160:57} fontSize="10" fill="currentColor" textAnchor="middle">{i+1}</text>
+          {/each}
+          {#if showWords}
+            {#each words as w,i}
+              <text x={xx(i)+widths[i]/2} y="132" fontSize="12" textAnchor="middle" fill="currentColor">{w}</text>
+            {/each}
+          {/if}
+        </svg>
+      </box>
+      <caption>{showSyntax?"上方：语法单位及其层级。下方：独立的 Chunk 单位。":"仅保留空白 Chunk 方块，不再显示语法成分。"} 可横向滚动查看长图。</caption>
+    {:else}
+      <box background="surface-tertiary" radius="md" padding={4} align="center" minHeight={75}>
+        <title size="xl">{d.w}</title>
+        <caption>No scaffolds.</caption>
+      </box>
+    {/if}
+    {#if phase==="diagram"}
+      <button block onClick={()=>{setRecallLevel(0);setAnswer("");setRChecked(false);setPhase("recall")}}>隐藏原文 · 开始默写</button>
+    {:else}
+      <label>Write the complete English definition.</label>
+      <textarea value={answer} onChange={v=>{setAnswer(v);setRChecked(false)}} rows={4}/>
+      {#if rChecked}
+        <text color={rCorrect?"success":"warning"} weight="medium">{rCorrect?"Exact reconstruction matched.":"Different from the original wording."}</text>
+        <caption>本轮保留首次作答，不立即显示正确答案。语义正确的改写由教师另行判断。</caption>
+        <button block onClick={()=>{setAnswer("");setRChecked(false);if(!review&&recallLevel!==2){setRecallLevel(recallLevel+1)}else if(pos===5){setPhase("done")}else{setPos(pos+1);setOrder([]);setPChecked(false);setReference(false);if(review){setRecallLevel(Number(reviewMode));setPhase("recall")}else{setRecallLevel(0);setPhase("puzzle")}}}}>{!review&&recallLevel===0?"撤掉语法单位":!review&&recallLevel===1?"撤掉 Chunk 方块":pos===5?"查看本轮报告":"Next definition"} <icon name="arrow-right" size="sm"/></button>
+      {:else}
+        <button block onClick={()=>{setRChecked(true);setRHistory(old=>[...old,{word:d.w,level:recallLevel,review,answer,matched:rCorrect}])}}>提交本次默写</button>
+        <caption>完全想不出来也可以提交空白，保留真实结果。</caption>
+      {/if}
+    {/if}
+  {:else}
+    <title size="xl">Sentence Lab · Retrieval Report</title>
+    <caption>逐字匹配情况（忽略大小写及常规标点）</caption>
+    <table>
+      <table-row>
+        <table-cell>Function</table-cell>
+        <table-cell align="center">双支架</table-cell>
+        <table-cell align="center">Chunk</table-cell>
+        <table-cell align="center">无支架</table-cell>
+      </table-row>
+      {#each data as item}
+        <table-row>
+          <table-cell>**{item.w}**</table-cell>
+          {#each [0,1,2] as lv}
+            <table-cell align="center">
+              {#if rHistory.some(r=>r.word===item.w&&r.level===lv&&!r.review)}
+                <icon name={rHistory.find(r=>r.word===item.w&&r.level===lv&&!r.review).matched?"check-circle":"minus-circle"} color={rHistory.find(r=>r.word===item.w&&r.level===lv&&!r.review).matched?"success":"secondary"} size="sm"/>
+              {:else}
+                —
+              {/if}
+            </table-cell>
+          {/each}
+        </table-row>
+      {/each}
+    </table>
+    {#if rHistory.some(r=>r.review)}
+      <box border radius="md" padding={3}>
+        <caption>最近一轮乱序复测</caption>
+        <title size="2xl">{rHistory.filter(r=>r.review).slice(-6).filter(r=>r.matched).length}/6</title>
+      </box>
+    {/if}
+    <divider/>
+    **Random Review**
+    <radio-group direction="col" value={reviewMode} onChange={setReviewMode}>
+      <radio value="0">Chunk + Syntax 双支架</radio>
+      <radio value="1">仅保留 Chunk 方块</radio>
+      <radio value="2">无支架独立默写</radio>
+    </radio-group>
+    <button block variant="outline" onClick={()=>{let seq=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[seq[i],seq[j]]=[seq[j],seq[i]]}setSequence(seq);setPos(0);setReview(true);setRecallLevel(Number(reviewMode));setAnswer("");setRChecked(false);setPhase("recall")}}><icon name="shuffle" size="sm"/> 打乱主题，开始复测</button>
+    <label>体验反馈</label>
+    <textarea value={feedback} onChange={setFeedback} rows={3} placeholder="哪个支架有效？自己画括号的体验如何？方块与语法单位是否需要调整？"/>
+    <button block onClick={()=>GenUI.issueNewTurn("Syntax Lab — P-001 Sentence Lab v0.1 实验结果\nChunk puzzle: "+JSON.stringify(pHistory)+"\n学生原始括号分析: "+JSON.stringify(treeHistory)+"\n默写及支架记录: "+JSON.stringify(rHistory)+"\n体验反馈: "+feedback+"\n请进行教师批改，对照首次手写默写与混合拼图结果，评估不同提取支架及UI设计，暂不进入 Form Vocabulary。")}>提交实验记录给教师</button>
+  {/if}
+</card>
+
+<box border radius="lg" padding={3} gap={3}>
+  <caption>以 Modifier 为例 · 同一份文字的三种标注粒度</caption>
+  <svg viewBox="0 0 340 228" width="100%">
+    <rect x="5" y="6" width="330" height="28" rx="5" stroke="#64748b" fill="none"/>
+    <text x="170" y="24" fontSize="11" textAnchor="middle" fill="currentColor">Nominal phrase</text>
+    <rect x="5" y="42" width="93" height="28" rx="4" stroke="#64748b" fill="#64748b" fillOpacity=".08"/>
+    <rect x="103" y="42" width="232" height="28" rx="4" stroke="#9333ea" fill="#9333ea" fillOpacity=".07"/>
+    <text x="51" y="60" fontSize="10" textAnchor="middle" fill="currentColor">Nominal base</text>
+    <text x="219" y="60" fontSize="11" textAnchor="middle" fill="currentColor">M · Relative clause</text>
+    {#each [{x:103,w:29,t:"S",c:"#2563eb"},{x:135,w:48,t:"V",c:"#dc2626"},{x:186,w:64,t:"O",c:"#0d9488"},{x:253,w:16,t:"or",c:"#64748b"},{x:272,w:24,t:"V",c:"#dc2626"},{x:299,w:36,t:"O",c:"#0d9488"}] as n}
+      <rect x={n.x} y="78" width={n.w} height="25" rx="3" stroke={n.c} fill={n.c} fillOpacity=".08"/>
+      <text x={n.x+n.w/2} y="94" textAnchor="middle" fontSize="10" fill="currentColor">{n.t}</text>
+    {/each}
+    <path d="M5 110 V117 M98 110 V117 M183 110 V117 M250 110 V117 M335 110 V117" stroke="#64748b" strokeDasharray="2 2"/>
+    {#each [{x:5,w:93},{x:103,w:80},{x:186,w:64},{x:253,w:82}] as n,i}
+      <rect x={n.x} y="119" width={n.w} height="41" rx="12" fill="#64748b" fillOpacity=".06" stroke="#64748b" strokeWidth="1.4"/>
+      <text x={n.x+n.w/2} y="176" fontSize="10" textAnchor="middle" fill="currentColor">Chunk {i+1}</text>
+    {/each}
+    <path d="M317 187 Q317 213 219 213 L219 187 M214 193 L219 187 L224 193" fill="none" stroke="#0d9488" strokeWidth="1.5" strokeDasharray="4 3"/>
+    <text x="267" y="226" fontSize="10" textAnchor="middle" fill="currentColor">its → another element</text>
+  </svg>
+  <caption>方块是记忆单位，上方横条是句法单位，虚线箭头是指代关系。三者不是同一种结构。</caption>
+</box>
