@@ -19,4 +19,4 @@
 
 ## 新增分支实跑来源
 
-[查看按 Stage 整理的「搬入第二章」分支](DIALOGUE-BRANCH.md)，包括正例、分段交接与已知漂移。
+[查看按 Stage 整理的「搬入第二章」分支](DIALOGUE-BRANCH.md)，包括已认可的分段交接和 Understand 示例。
