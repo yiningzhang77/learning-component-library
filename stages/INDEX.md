@@ -1,22 +1,17 @@
-# Vocabulary Camp · Stage 索引
+# Vocabulary Camp · 每个 Stage 一个主范本
 
-| Stage | 参照来源 | 应用边界 |
+从这张表开始。每步只认一个主范本，不按单词收整套练习。共用源码留在原卡，不硬拆。规范或提示词不是可运行组件；没有验收通过的新实现时，不用旧版冒充。
+
+| Stage | 唯一主范本 | 取用范围 |
 |---|---|---|
-| 00 定稿读取 | 流程说明；无独立组件 | 只按生词本的指定顺序读取已定稿；新词入册是另一状态。 |
-| 01 Chunk Reconstruction | lexeme 原卡、cluster：拼块 UI 与拼块历史 | 保留选择、检查和重试；拼块不是句法树。 |
-| 02 Active Syntax | lexeme 原卡、cluster：括号输入和实时预览；Lincoln 的早期实现 | 保留学生原始作答，左右括号对齐；预览不替学生改正。 |
-| 03 Understand | [交接提示词及回答样例](../prompts/02-to-03.md) | 先批改讲解、再串回整句、最后按作答补讲；不硬做成独立组件。 |
-| 04 Integrated Diagram | lexeme 原卡、cluster：`phase === diagram` 对应界面与共用词坐标 | 原文可见；逐字回显初始留空，填词只回原位。输入区按 Chunk 容器横排、每词一格。 |
-| 05 Lexical Anatomy | lexeme、cluster 的词义小图和释义教学结构 | 仅有新辨析时用；旧原型次序不是现行次序。 |
-| 06–08 三轮默写 | lexeme、cluster：`recall`、level、共用 SVG 和作答记录 | 同一卡双支架 → 单支架 → 无支架；条件和占位不得透答案。 |
-| 09 Revisit | lexeme、cluster：`explain`／回看与教师报告 | 三轮后回看同一张图，保留原始作答；拼写、改写与漏项分开。 |
-| 10 批量导出与复测 | Lincoln v0.1：容器、记录和乱序复测 | 只参考旧版容器；当前按第一轮实际卡点起手，不能继承旧版固定双支架。自适应规则目前为规范，不是这个旧文件中已经实现的功能。 |
+| 00 定稿读取 | 流程 Doc 的 Stage 00（规范） | 按《生词本》指定顺序读已定稿词条；入册独立。 |
+| 01 Chunk Reconstruction | [pronoun 拼图](../sources/dialogue-branch/pronoun-stage01-puzzle.genui.txt) | 打乱、点选、检查、重试。 |
+| 02 Active Syntax | [lexeme 原卡](../sources/p001-v0.2-lexeme.genui.txt) | 只参考括号输入和实时预览；学生原答不替换。 |
+| 03 Understand | [02 → 03 交接与 Understand 样例](../prompts/02-to-03.md) | 一份提示与示例：批改后接回整句，再按答题卡点回补。 |
+| 04 Integrated Diagram | [determinative 连贯卡的 04 段](../sources/dialogue-branch/determinative-continuous.genui.txt) | 只取 04 及必要的共用坐标与状态。Stage 04 以流程 Doc 的验收标准为准，不借用这张卡的旧编号和复测行为。 |
+| 05 Lexical Anatomy | 流程 Doc 的 Stage 05（按需规范） | 有具体辨析才打开；无新增卡点不必讲，不要求固定图。 |
+| 06–08 三轮默写 | [lexeme 原卡](../sources/p001-v0.2-lexeme.genui.txt) | 双 → 单 → 无支架；同一共享状态，期间不露答案。 |
+| 09 Revisit | [lexeme 原卡](../sources/p001-v0.2-lexeme.genui.txt) | 三轮后回看同一张图；按现行说明保留原始作答。 |
+| 10 整批导出与复测 | 暂无新版范本 | 当前规则是按每词的真实卡点起步；旧版批量实现只作历史参考。 |
 
-## 找代码
-
-- [lexeme](../sources/p001-v0.2-lexeme.genui.txt) 与 [cluster](../sources/p001-v0.2-cluster.genui.txt)：优先保留文件顶端的 `chunks`、`ranges`、`spans` 与共享状态；再找 `Integrated Diagram`、`Scaffold Fading`、`Revisit` 对应区块。单独复制界面片段不能得到完整可运行卡。
-- [Lincoln v0.1](../sources/p001-v0.1-lincoln-batch.genui.txt)：查看复测和记录导出；不作当前视觉标准。
-
-## 新增分支实跑来源
-
-[查看按 Stage 整理的「搬入第二章」分支](DIALOGUE-BRANCH.md)，包括已认可的分段交接和 Understand 示例。
+需要回看版本来路时再打开[分支源码说明](DIALOGUE-BRANCH.md)，它不提供第二套调用标准。

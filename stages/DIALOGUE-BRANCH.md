@@ -8,7 +8,7 @@
 | 01 拼图 | [pronoun 分段卡](../sources/dialogue-branch/pronoun-stage01-puzzle.genui.txt) | 单独发 Stage 也可保留可点选排序和检查，完成再进入下一条。 |
 | 02 → 03 | [pronoun 交接卡](../sources/dialogue-branch/pronoun-stage02-handoff.genui.txt)、[交接提示词](../prompts/02-to-03.md) | 提交原答而不替学生改；仅有提交预览，不是实时递归渲染。实时预览仍参照 lexeme 原卡。 |
 | 03 | [Understand 原回答选段](../examples/pronoun-stage03-understand.genui.txt) | 原样保留讲完后回到整句的那一段。没有纳入个体批改或把 that 标为主语的旧答法。 |
-| 04 | [lexeme 原卡](../sources/p001-v0.2-lexeme.genui.txt) | 按现行 Doc 的标准使用：共用词坐标、横排逐词输入、仅已输入词回显。pronoun 暂无符合全套标准的新实现。 |
+| 04 | [determinative 连贯卡的 04 段](../sources/dialogue-branch/determinative-continuous.genui.txt) | 主范本只取 04 与必要的共用坐标和状态；按现行 Doc 验收。pronoun 暂无符合全套标准的新实现。 |
 | 05–09 | 连贯版内已有讲解、支架及回顾代码 | 当前以新版流程说明为准，05 按需。pronoun 分段版在本次导出中未完成这些步骤。 |
 | 10 | 本分支未新增可运行的自适应批量版 | 已有旧版容器参照及新版规则不变。 |
 
