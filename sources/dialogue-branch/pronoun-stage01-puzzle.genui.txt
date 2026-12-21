@@ -1,0 +1,47 @@
+# SIEG2 · Vocabulary Camp 008
+
+<badge color="success">08/15</badge> <badge>Chapter 2.1.1</badge>
+
+{@body const chunks=["without naming or describing them","A type of noun","that typically refers to people or things"]}
+{@body const [order,setOrder]=DIL.useState([])}
+{@body const [checked,setChecked]=DIL.useState(false)}
+{@body const correct=order.join(",")==="1,2,0"}
+<box border radius="lg" padding={3} gap={3}>
+  <title size="2xl" textAlign="center">pronoun</title>
+  <caption textAlign="center">词性：noun · 代词</caption>
+  <divider color="subtle"/>
+  **Stage 01 · Chunk Reconstruction**
+
+  把三个语块排列成完整的英文定义。先不要查词典，也不要看中文翻译。
+
+  <box background="surface-secondary" radius="md" padding={3} minHeight={90}>
+    {#if order.length===0}
+      <caption>点击下面的语块，开始重建定义。</caption>
+    {:else}
+      <row wrap="wrap" gap={2}>
+        {#each order as n,i}
+          <button size="sm" variant="outline" onClick={()=>{setOrder(old=>old.filter((_,j)=>j!==i));setChecked(false)}}>{chunks[n]}</button>
+        {/each}
+      </row>
+    {/if}
+  </box>
+  <row wrap="wrap" gap={2}>
+    {#each [0,2,1] as n}
+      {#if !order.includes(n)}
+        <button variant="outline" onClick={()=>{setOrder(old=>[...old,n]);setChecked(false)}}>{chunks[n]}</button>
+      {/if}
+    {/each}
+  </row>
+  {#if checked}
+    <text color={correct?"success":"warning"}>{correct?"Excellent! Definition reconstructed.":"Not quite. Try again!"}</text>
+  {/if}
+  <row>
+    <button variant="ghost" onClick={()=>{setOrder([]);setChecked(false)}}>Reset</button>
+    <spacer/>
+    {#if checked&&correct}
+      <button onClick={()=>GenUI.issueNewTurn("SIEG2 Vocabulary Camp 008 pronoun: Chunk reconstruction completed. Enter Stage 02 Active Syntax Deconstruction. Original definition: A type of noun that typically refers to people or things without naming or describing them.")}>进入句法分析 <icon name="arrow-right" size="sm"/></button>
+    {:else}
+      <button disabled={order.length!==3} onClick={()=>setChecked(true)}>Check</button>
+    {/if}
+  </row>
+</box>

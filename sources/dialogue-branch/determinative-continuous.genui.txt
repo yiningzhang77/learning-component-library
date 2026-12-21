@@ -1,0 +1,396 @@
+# SIEG2 §2.1.1 · Vocabulary Camp
+
+<row align="center" gap={2}>
+  <badge color="success">P-001 v0.2 Revised</badge>
+  <badge>07/15</badge>
+</row>
+<text color="secondary" size="xs">determinative · 原教学稿 · 依照 cluster 定版组件</text>
+
+{@body const chunks=["A lexical category","whose members often function","as determiners in noun phrases","to express definiteness or quantity"]}
+{@body const original=chunks.join(" ")}
+{@body const words=original.split(" ")}
+{@body const ranges=[[0,3],[3,7],[7,12],[12,17]]}
+{@body const spans=[[0,17,0,"NP"],[0,1,1,"Det"],[1,3,1,"Nom"],[1,2,2,"Modifier"],[2,3,2,"Head"],[3,17,1,"Relative clause"],[3,5,2,"Subject · NP"],[5,6,2,"Adv"],[6,17,2,"Predicate · VP"],[6,7,3,"V"],[7,9,3,"PP"],[9,12,3,"PP"],[12,17,3,"Infinitival clause"],[13,14,4,"V"],[14,17,4,"Object"]]}
+{@body const widths=words.map(w=>Math.max(48,w.length*8+18))}
+{@body const xx=i=>10+widths.slice(0,i).reduce((a,b)=>a+b,0)}
+{@body const W=xx(words.length)+10}
+{@body const clean=s=>s.toLowerCase().replace(/[.,!?;:]/g,"").trim().replace(/\s+/g," ")}
+{@body const [phase,setPhase]=DIL.useState("puzzle")}
+{@body const [order,setOrder]=DIL.useState([])}
+{@body const [checked,setChecked]=DIL.useState(false)}
+{@body const [pHistory,setPHistory]=DIL.useState([])}
+{@body const [draft,setDraft]=DIL.useState(original)}
+{@body const [treeHistory,setTreeHistory]=DIL.useState("")}
+{@body const [tokens,setTokens]=DIL.useState(words.map(()=>""))}
+{@body const [tokenChecked,setTokenChecked]=DIL.useState(false)}
+{@body const [tokenHistory,setTokenHistory]=DIL.useState([])}
+{@body const [level,setLevel]=DIL.useState(0)}
+{@body const [answer,setAnswer]=DIL.useState("")}
+{@body const [rChecked,setRChecked]=DIL.useState(false)}
+{@body const [history,setHistory]=DIL.useState([])}
+{@body const [review,setReview]=DIL.useState(false)}
+{@body const [reviewMode,setReviewMode]=DIL.useState("2")}
+{@body const [feedback,setFeedback]=DIL.useState("")}
+{@body const puzzleCorrect=order.join(",")==="0,1,2,3"}
+{@body const syntaxVisible=phase==="diagram"||(phase==="recall"&&level===0)}
+{@body const parsed=DIL.useMemo(()=>{let depth=0,bad=0,lines=[],buf="";const flush=()=>{if(buf.trim())lines.push("  ".repeat(Math.max(0,depth))+buf.trim());buf=""};for(const c of draft){if(c==="["){flush();buf="[";depth++}else if(c==="]"){flush();depth--;if(depth<0){bad++;depth=0}lines.push("  ".repeat(depth)+"]")}else if(c==="\n"){flush()}else buf+=c}flush();return {lines,bad:bad+depth}},[draft])}
+{@body const intact=clean(draft.replace(/\[(?:NP|PP|RC|S|V|O|C|A|M|Det|Head|Rel|P|VP|Adv|Nom)\b\s*/g," ").replace(/[\[\]]/g," "))===clean(original)}
+<card gap={3}>
+  <row align="center">
+    <caption>Sentence Lab · {review?"Random Review":"Guided Training"}</caption>
+    <spacer/>
+    <caption>07/15</caption>
+  </row>
+  <box height="5px" radius="full" background="surface-tertiary" clip>
+    <box height="5px" background="#0d9488" width={`${({puzzle:1,syntax:2,understand:3,diagram:4,recall:5,explain:5.5,done:6}[phase])/6*100}%`}/>
+  </box>
+  <title size="2xl" textAlign="center">determinative</title>
+  <caption textAlign="center">/dɪˈtɜːmɪnətɪv/ · noun</caption>
+  {#if phase==="puzzle"}
+    **Stage 01 · Chunk Reconstruction**
+
+    <caption>Reconstruct the English definition. 先拼出完整定义。</caption>
+    <box border radius="md" padding={3} minHeight={90}>
+      {#if order.length===0}
+        <caption>四个语块将在这里按你的选择排列。</caption>
+      {:else}
+        <row wrap="wrap" gap={1}>
+          {#each order as n,i}
+            <button variant="outline" size="sm" onClick={()=>{setOrder(old=>old.filter((_,j)=>j!==i));setChecked(false)}}>{chunks[n]}</button>
+          {/each}
+        </row>
+      {/if}
+    </box>
+    <row wrap="wrap" gap={2}>
+      {#each [2,0,3,1] as n}
+        {#if !order.includes(n)}
+          <button variant="outline" onClick={()=>{setOrder(old=>[...old,n]);setChecked(false)}}>{chunks[n]}</button>
+        {/if}
+      {/each}
+    </row>
+    {#if checked}
+      <text color={puzzleCorrect?"success":"warning"}>{puzzleCorrect?"Reconstruction matched.":"顺序还不正确，再试一次。"}</text>
+    {/if}
+    <row>
+      <button variant="ghost" onClick={()=>{setOrder([]);setChecked(false)}}>Reset</button>
+      <spacer/>
+      {#if checked&&puzzleCorrect}
+        <button onClick={()=>setPhase("syntax")}>进入句法分析 <icon name="arrow-right" size="sm"/></button>
+      {:else}
+        <button disabled={order.length!==4} onClick={()=>{setChecked(true);setPHistory(old=>[...old,{order:[...order],matched:puzzleCorrect}])}}>Check</button>
+      {/if}
+    </row>
+  {:else if phase==="syntax"}
+    **Stage 02 · Active Syntax Deconstruction**
+
+    <box background="surface-tertiary" radius="md" padding={3}>{original}.</box>
+    请在原文中自主添加括号，标注你能够识别的句法结构。
+
+    <popover>
+      <popover-trigger>
+        <row align="center">
+          <icon name="book-open" size="sm"/>
+          <text color="secondary" size="sm">查看括号书写规则</text>
+          <icon name="chevron-down" size="xs"/>
+        </row>
+      </popover-trigger>
+      <popover-content>
+        <text preserveWhitespace>{`[S She]\n[V reads]\n[O books\n    [M about history]\n]`}</text>
+        <caption>嵌套表示包含关系。允许使用 Function 和 Form 标签。</caption>
+      </popover-content>
+    </popover>
+    <label>Input · 你的括号分析</label>
+    <textarea value={draft} onChange={setDraft} rows={6} autoResize/>
+    <row align="center">
+      <caption>Live Preview</caption>
+      <spacer/>
+      <button variant="ghost" size="sm" onClick={()=>setDraft(original)}>重置原文</button>
+    </row>
+    <box background="surface-tertiary" radius="md" padding={3} gap={1}>
+      {#each parsed.lines as line}
+        <text preserveWhitespace size="sm">{line}</text>
+      {/each}
+    </box>
+    <row wrap="wrap">
+      <text size="sm" color={parsed.bad===0?"success":"warning"}>{parsed.bad===0?"括号配对正常":`未配对括号：${parsed.bad}`}</text>
+      <spacer/>
+      <text size="sm" color={intact?"success":"warning"}>{intact?"原文保留":"原文或标签需要检查"}</text>
+    </row>
+    <button block onClick={()=>{setTreeHistory(draft);setPhase("understand")}}>提交我的结构 · 查看教师讲解</button>
+  {:else if phase==="understand"||phase==="explain"}
+    {#if phase==="explain"}
+      <caption>Stage 05+ · Consolidated Feedback</caption>
+      <box background="surface-tertiary" radius="md" padding={3}>
+        **Reference Definition**
+
+        {original}.
+      </box>
+      {#each history.filter(h=>h.review===review).slice(review?-1:-3) as h,i}
+        <box border radius="md" padding={3}>
+          <row align="center">
+            **{review?"Review":`Attempt ${i+1}`}**
+            <spacer/>
+            <icon name={h.matched?"check-circle":"minus-circle"} color={h.matched?"success":"warning"}/>
+          </row>
+          {h.answer||"（空白）"}
+          {#if !h.matched}
+            <caption>原文位置匹配检查</caption>
+            <row wrap="wrap" gap={1}>
+              {#each words as w,j}
+                <text highlight={clean(h.answer).split(" ")[j]!==clean(w)?"#eab30835":undefined}>{w}</text>
+              {/each}
+            </row>
+          {/if}
+        </box>
+      {/each}
+      <caption>逐字匹配检查不等于语义或语法评分。</caption>
+      <divider/>
+      **Revisit · 重温之前的讲解**
+    {:else}
+      <caption>Stage 03 · Understand</caption>
+    {/if}
+    <title size="lg">Reference Structure</title>
+    <box background="surface-tertiary" radius="md" padding={3}>
+      <text preserveWhitespace size="sm">{`[NP\n  [Det A]\n  [Nom\n    [Modifier lexical]\n    [Head category]\n  ]\n  [Relative Clause\n    [Subject NP\n      [Genitive determiner whose]\n      [Head members]\n    ]\n    [Adv often]\n    [Predicate VP\n      [V function]\n      [PP as determiners]\n      [PP in noun phrases]\n      [Infinitival clause to express\n        [Object definiteness or quantity]\n      ]\n    ]\n  ]\n]`}</text>
+    </box>
+    这是一个 NP 定义。中心语是 category；whose members often function... 是修饰 category 的关系从句。后半部分解释 determinative 的成员通常承担什么功能。
+
+    <popover>
+      <popover-trigger>
+        <row align="center">
+          <icon name="file-text" size="sm"/>
+          <text size="sm" color="secondary">对照我的原始括号分析</text>
+          <icon name="chevron-down" size="xs"/>
+        </row>
+      </popover-trigger>
+      <popover-content>
+        <text preserveWhitespace>{treeHistory}</text>
+      </popover-content>
+    </popover>
+    <caption>教师参考树为教学分析；自动检查不替代教师句法批改。</caption>
+    <divider/>
+    <title size="lg">Lexical Anatomy</title>
+    <box border radius="md" padding={3} gap={2}>
+      **01 · Category ≠ Function**
+      <grid columns={2} gap={2}>
+        <grid-item>
+          <box background="surface-tertiary" radius="md" padding={2}>
+            **Category**
+
+            determinative
+
+            <caption>这个词属于哪一类？</caption>
+          </box>
+        </grid-item>
+        <grid-item>
+          <box background="surface-tertiary" radius="md" padding={2}>
+            **Function**
+
+            determiner
+
+            <caption>这个成分在 NP 中做什么？</caption>
+          </box>
+        </grid-item>
+      </grid>
+      <text weight="medium">the book</text>
+      <svg viewBox="0 0 320 92" width="100%">
+        <rect x="5" y="5" width="310" height="25" rx="4" fill="#64748b" fillOpacity=".06" stroke="#64748b"/>
+        <text x="160" y="22" fontSize="11" textAnchor="middle" fill="currentColor">NP</text>
+        <rect x="5" y="39" width="100" height="32" rx="4" fill="#0d9488" fillOpacity=".12" stroke="#0d9488"/>
+        <rect x="111" y="39" width="204" height="32" rx="4" fill="#64748b" fillOpacity=".06" stroke="#64748b"/>
+        <text x="55" y="59" fontSize="12" textAnchor="middle" fill="currentColor">the</text>
+        <text x="213" y="59" fontSize="12" textAnchor="middle" fill="currentColor">book</text>
+        <text x="55" y="86" fontSize="10" textAnchor="middle" fill="#0d9488">Determiner</text>
+        <text x="213" y="86" fontSize="10" textAnchor="middle" fill="currentColor">Head</text>
+      </svg>
+      the 属于 determinative，在这个 NP 中承担 determiner 功能。
+      <divider/>
+      **02 · 常见形式索引**
+      | 类型 | 例子 |
+      |---|---|
+      | Articles | a, an, the |
+      | Demonstratives | this, that, these, those |
+      | Quantifiers | some, many, few, several, all |
+      | Numerals | one, two, three |
+      | Interrogative forms | which, what |
+      <caption>这是原卡的用法索引，不代表这些形式全都属于同一个互斥的词类子类。</caption>
+      <divider/>
+      **03 · 为什么 my 不能直接归入 determinative？**
+      <svg viewBox="0 0 320 100" width="100%">
+        <rect x="5" y="5" width="310" height="27" rx="4" stroke="#64748b" fill="none"/>
+        <text x="160" y="23" textAnchor="middle" fontSize="11" fill="currentColor">NP · my book</text>
+        <rect x="5" y="41" width="145" height="32" rx="4" stroke="#d97706" fill="#d97706" fillOpacity=".08"/>
+        <rect x="156" y="41" width="159" height="32" rx="4" stroke="#64748b" fill="#64748b" fillOpacity=".06"/>
+        <text x="77" y="61" textAnchor="middle" fontSize="12" fill="currentColor">my</text>
+        <text x="235" y="61" textAnchor="middle" fontSize="12" fill="currentColor">book</text>
+        <text x="77" y="91" textAnchor="middle" fontSize="10" fill="#d97706">Genitive NP</text>
+        <text x="235" y="91" textAnchor="middle" fontSize="10" fill="currentColor">Head</text>
+      </svg>
+      my book 中 my 同样承担 determiner 功能，但 my 是属格代词形式，不因此成为 determinative。
+    </box>
+    <box border radius="md" padding={3} gap={2}>
+      **04 · Definition, piece by piece**
+      | Definition segment | 含义 |
+      |---|---|
+      | A lexical category | 一个词类 |
+      | whose members | 该词类的成员 |
+      | often function as | 经常充当 |
+      | determiners | 限定语 |
+      | in noun phrases | 在名词短语中 |
+      | to express | 用来表示 |
+      | definiteness | 有定性 |
+      | or quantity | 或数量 |
+      <divider/>
+      **definiteness**
+
+      比较：
+
+      - the book：指向一组语境中可识别的书。
+      - a book：只说一本书，并未明确是哪一本。
+
+      **quantity**
+
+      - several books：好几本书。
+      - some books：一些书。
+
+      <caption>本定义为已经确认的教学拟稿，并非教材逐字引文。</caption>
+    </box>
+    <box border radius="md" padding={3} gap={2}>
+      **05 · Context · SIEG2**
+
+      <text weight="medium">I need some nails.</text>
+      <svg viewBox="0 0 320 100" width="100%">
+        <rect x="5" y="5" width="310" height="26" rx="4" stroke="#64748b" fill="none"/>
+        <text x="160" y="22" textAnchor="middle" fontSize="11" fill="currentColor">NP · some nails</text>
+        <rect x="5" y="40" width="115" height="30" rx="4" stroke="#0d9488" fill="#0d9488" fillOpacity=".1"/>
+        <rect x="126" y="40" width="189" height="30" rx="4" stroke="#64748b" fill="#64748b" fillOpacity=".06"/>
+        <text x="62" y="59" textAnchor="middle" fontSize="12" fill="currentColor">some</text>
+        <text x="220" y="59" textAnchor="middle" fontSize="12" fill="currentColor">nails</text>
+        <text x="62" y="88" textAnchor="middle" fontSize="10" fill="#0d9488">Determiner</text>
+        <text x="220" y="88" textAnchor="middle" fontSize="10" fill="currentColor">Head</text>
+      </svg>
+      some 提供数量方面的信息；nails 是中心名词。
+    </box>
+    {#if phase==="understand"}
+      <button block onClick={()=>setPhase("diagram")}>生成 Chunk + Syntax 示意图 <icon name="arrow-right" size="sm"/></button>
+    {:else}
+      <button block onClick={()=>setPhase("diagram")}>返回 Chunk + Syntax 训练</button>
+    {/if}
+  {:else if phase==="diagram"||phase==="recall"}
+    {#if phase==="diagram"}
+      <caption>Stage 04 · Integrated Diagram</caption>
+      <box background="surface-tertiary" radius="md" padding={3}>{original}.</box>
+      对照原文，逐词填写下方的 Chunk 空格。输入将实时映射到双层图中。
+    {:else}
+      <caption>{review?"Random Retrieval":"Stage 05 · Scaffold Fading"} · {level===0?"Chunk + Syntax":level===1?"Chunk only":"Independent"}</caption>
+    {/if}
+    {#if phase==="diagram"||level!==2}
+      <box border radius="md" padding={2} scrollable>
+        <svg viewBox={`0 0 ${W} ${syntaxVisible?221:66}`} width={`${W}px`}>
+          {#if syntaxVisible}
+            {#each spans as s}
+              <rect x={xx(s[0])+2} y={5+s[2]*29} width={xx(s[1])-xx(s[0])-4} height="23" rx="4" stroke={s[3].includes("Subject")?"#2563eb":s[3]==="V"?"#dc2626":s[3].includes("Predicate")?"#9333ea":"#64748b"} fill="#64748b" fillOpacity=".07"/>
+              <text x={(xx(s[0])+xx(s[1]))/2} y={20+s[2]*29} fontSize="11" textAnchor="middle" fill="currentColor">{s[3]}</text>
+            {/each}
+            {#each ranges as r}
+              <path d={`M${xx(r[0])} 149 V165 M${xx(r[1])} 149 V165`} stroke="#64748b" strokeDasharray="2 3"/>
+            {/each}
+          {/if}
+          {#each ranges as r,i}
+            <rect x={xx(r[0])+2} y={syntaxVisible?167:5} width={xx(r[1])-xx(r[0])-4} height="37" rx="7" stroke="#64748b" fill="#64748b" fillOpacity=".07"/>
+            <text x={(xx(r[0])+xx(r[1]))/2} y={syntaxVisible?218:57} fontSize="10" fill="currentColor" textAnchor="middle">{i+1}</text>
+          {/each}
+          {#if phase==="diagram"}
+            {#each words as w,i}
+              <text x={xx(i)+widths[i]/2} y="190" fontSize="11" textAnchor="middle" fill={tokenChecked&&clean(tokens[i])!==clean(w)?"#b7791f":"currentColor"}>{tokens[i]||"___"}</text>
+            {/each}
+          {/if}
+        </svg>
+      </box>
+      <caption>{syntaxVisible?"上层：句法跨度。下层：独立 Chunk。":"仅保留空白 Chunk 方块。"} 可横向滚动查看。</caption>
+    {:else}
+      <box background="surface-tertiary" radius="md" padding={4} align="center" minHeight={75}>
+        <title size="xl">determinative</title>
+        <caption>No scaffolds.</caption>
+      </box>
+    {/if}
+    {#if phase==="diagram"}
+      {#each ranges as r,j}
+        <box border radius="md" padding={2} gap={2}>
+          <caption>Chunk {j+1}</caption>
+          <row wrap="wrap" gap={1}>
+            {#each words.slice(r[0],r[1]) as w,k}
+              <box width="76px" gap={1}>
+                <input size="sm" value={tokens[r[0]+k]} invalid={tokenChecked&&clean(tokens[r[0]+k])!==clean(w)} onChange={v=>{setTokens(old=>old.map((t,i)=>i===r[0]+k?v:t));setTokenChecked(false)}} placeholder={`${r[0]+k+1}`}/>
+                {#if tokenChecked}
+                  <icon name={clean(tokens[r[0]+k])===clean(w)?"check-circle":"alert-circle"} color={clean(tokens[r[0]+k])===clean(w)?"success":"warning"} size="xs"/>
+                {/if}
+              </box>
+            {/each}
+          </row>
+        </box>
+      {/each}
+      <button variant="outline" block onClick={()=>{setTokenChecked(true);setTokenHistory(old=>[...old,[...tokens]])}}>检查逐词填空</button>
+      {#if tokenChecked}
+        <caption>{tokens.filter((t,i)=>clean(t)===clean(words[i])).length}/{words.length} words matched</caption>
+        <button block onClick={()=>{setLevel(0);setAnswer("");setRChecked(false);setPhase("recall")}}>隐藏原文 · 开始三次默写</button>
+      {/if}
+    {:else}
+      <caption>{review?"复测":`Attempt ${level+1}/3`}</caption>
+      <label>Write the complete English definition.</label>
+      <textarea value={answer} onChange={setAnswer} disabled={rChecked} rows={4}/>
+      {#if rChecked}
+        <text color={clean(answer)===clean(original)?"success":"warning"}>{clean(answer)===clean(original)?"Exact reconstruction matched.":"Different from the original wording."}</text>
+        <caption>保留本次作答，暂不展示正确答案。</caption>
+        <button block onClick={()=>{setAnswer("");setRChecked(false);if(review||level===2)setPhase("explain");else setLevel(level+1)}}>{review||level===2?"查看答案 · 集中讲解":level===0?"撤掉语法单位":"撤掉 Chunk 方块"} <icon name="arrow-right" size="sm"/></button>
+      {:else}
+        <button block onClick={()=>{setRChecked(true);setHistory(old=>[...old,{level,answer,review,matched:clean(answer)===clean(original)}])}}>提交本次默写</button>
+        <caption>完全想不出来也可以提交空白，保留真实结果。</caption>
+      {/if}
+    {/if}
+  {:else if phase==="done"}
+    <title size="xl">Sentence Lab · Retrieval Report</title>
+    <caption>逐字匹配情况 · 忽略大小写及常规标点</caption>
+    <table>
+      <table-row>
+        <table-cell>Scaffold</table-cell>
+        <table-cell>Result</table-cell>
+      </table-row>
+      {#each ["Chunk + Syntax","Chunk only","Independent"] as name,i}
+        <table-row>
+          <table-cell>{name}</table-cell>
+          <table-cell>
+            {#if history.some(h=>!h.review&&h.level===i)}
+              {history.find(h=>!h.review&&h.level===i).matched?"Matched":"Needs review"}
+            {:else}
+              —
+            {/if}
+          </table-cell>
+        </table-row>
+      {/each}
+    </table>
+    <caption>拼图错误：{pHistory.filter(p=>!p.matched).length} 次 · 逐词填空检查：{tokenHistory.length} 次</caption>
+    {#if tokenHistory.length>0}
+      <box border radius="md" padding={3}>
+        <caption>首次逐词填空</caption>
+        <title size="xl">{tokenHistory[0].filter((t,i)=>clean(t)===clean(words[i])).length}/{words.length}</title>
+        <row wrap="wrap" gap={1}>
+          {#each words as w,i}
+            <text highlight={clean(tokenHistory[0][i])!==clean(w)?"#eab30835":undefined}>{w}</text>
+          {/each}
+        </row>
+      </box>
+    {/if}
+    <divider/>
+    **Random Review**
+    <radio-group direction="col" value={reviewMode} onChange={setReviewMode}>
+      <radio value="0">Chunk + Syntax 双支架</radio>
+      <radio value="1">仅保留 Chunk 方块</radio>
+      <radio value="2">无支架独立默写</radio>
+    </radio-group>
+    <button block variant="outline" onClick={()=>{setReview(true);setLevel(Number(reviewMode));setAnswer("");setRChecked(false);setPhase("recall")}}><icon name="shuffle" size="sm"/> 开始复测</button>
+    <label>体验反馈</label>
+    <textarea value={feedback} onChange={setFeedback} rows={3}/>
+    <button block onClick={()=>GenUI.issueNewTurn("SIEG2 §2.1.1 Vocabulary Camp — P-001 v0.2 Revised · determinative · 07/15 实验结果\nReference definition: "+original+"\nChunk puzzle: "+JSON.stringify(pHistory)+"\n学生原始括号分析: "+treeHistory+"\n逐词填空记录: "+JSON.stringify(tokenHistory)+"\n默写及支架记录: "+JSON.stringify(history)+"\n体验反馈: "+feedback+"\n请教师批改逐字匹配、语言表达、句法分析及提取障碍，然后继续 08/15 pronoun。保留原组件要求。")}>提交实验记录给教师</button>
+  {/if}
+</card>

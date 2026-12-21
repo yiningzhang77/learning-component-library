@@ -1,0 +1,21 @@
+<box border radius="lg" padding={3} gap={3}>
+  **修正后的 Chunk 输入样式**
+  {#each [{name:"Chunk 1",start:1,words:["A","type","of","noun"]},{name:"Chunk 2",start:5,words:["that","typically","refers"]},{name:"Chunk 3",start:8,words:["to","people","or","things"]},{name:"Chunk 4",start:12,words:["without","naming","or","describing","them"]}] as c,j}
+    <box border radius="md" padding={2} gap={2}>
+      <row align="center" justify="between">
+        **{c.name}**
+        <caption>Words {c.start}–{c.start+c.words.length-1}</caption>
+      </row>
+      <row gap={1} align="end">
+        {#each c.words as w,k}
+          <box flex={Math.max(1,w.length)} gap={1} minWidth="0">
+            <caption textAlign="center">{c.start+k}</caption>
+            <box background="surface-secondary" radius="full" padding={2} align="center">
+              <text color="secondary" size="sm">...</text>
+            </box>
+          </box>
+        {/each}
+      </row>
+    </box>
+  {/each}
+</box>

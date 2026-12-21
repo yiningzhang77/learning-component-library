@@ -1,0 +1,77 @@
+## pronoun · Stage 04 · Integrated Diagram（修正版）
+
+{@body const words=["A","type","of","noun","that","typically","refers","to","people","or","things","without","naming","or","describing","them"]}
+{@body const chunks=[[0,4],[4,7],[7,11],[11,16]]}
+{@body const widths=words.map(w=>Math.max(62,w.length*9+20))}
+{@body const xpos=i=>8+widths.slice(0,i).reduce((a,b)=>a+b,0)}
+{@body const total=xpos(16)+8}
+{@body const spans=[[0,16,0,"NP"],[0,1,1,"Det"],[1,2,1,"Head"],[2,16,1,"PP · of"],[3,16,2,"NP"],[3,4,3,"Head"],[4,16,3,"Relative Clause"],[4,5,4,"Subject"],[5,16,4,"Predicate · VP"],[5,6,5,"Adv"],[6,7,5,"V"],[7,11,6,"PP · to"],[11,16,5,"PP · without"],[12,16,6,"-ing clause"]]}
+{@body const [values,setValues]=DIL.useState(Array(16).fill(""))}
+{@body const [checked,setChecked]=DIL.useState(false)}
+{@body const [history,setHistory]=DIL.useState([])}
+{@body const score=values.filter((v,i)=>v.trim().toLowerCase().replace(/[.,!?]/g,"")===words[i].toLowerCase()).length}
+<box border radius="lg" padding={3} gap={3}>
+  <row align="center" justify="between">
+    **008 · pronoun**
+    <badge color="info">Stage 04</badge>
+  </row>
+  **Reference Definition**
+
+  A type of noun that typically refers to people or things without naming or describing them.
+
+  <divider color="subtle"/>
+  **Syntax × Chunk**
+
+  <text color="secondary" size="xs">上层句法横条与下层 Chunk 使用同一组词坐标。下方文字由你的输入实时生成。</text>
+  <box scrollable border radius="lg" padding={2}>
+    <svg viewBox={`0 0 ${total} 190`} width={`${total}px`}>
+      {#each spans as s,i}
+        <rect x={xpos(s[0])+1} y={5+s[2]*25} width={xpos(s[1])-xpos(s[0])-2} height="21" rx="4" fill={s[3].includes("Subject")?"#2563eb":s[3].includes("Predicate")?"#9333ea":s[3].includes("Head")?"#0d9488":"#64748b"} fillOpacity=".09" stroke={s[3].includes("Subject")?"#2563eb":s[3].includes("Predicate")?"#9333ea":s[3].includes("Head")?"#0d9488":"#64748b"} strokeWidth="1.2"/>
+        <text x={(xpos(s[0])+xpos(s[1]))/2} y={19+s[2]*25} textAnchor="middle" fontSize="10" fill="currentColor">{s[3]}</text>
+      {/each}
+      {#each words as w,i}
+        {#if values[i].trim()}
+          <text x={xpos(i)+widths[i]/2} y="184" textAnchor="middle" fontSize="11" fill="#0d9488">{values[i]}</text>
+        {/if}
+      {/each}
+    </svg>
+    <row gap="3px" align="center">
+      {#each chunks as c,j}
+        <box flex={c[1]-c[0]} border={{size:1,color:"#0d9488"}} radius="sm" padding={1} align="center">
+          <caption>Chunk {j+1}</caption>
+        </box>
+      {/each}
+    </row>
+  </box>
+  **逐词填空**
+
+  <caption>每个词独立填写。输入后，上方图的下层对应坐标同步显示。</caption>
+  {#each chunks as c,j}
+    <box gap={2}>
+      **Chunk {j+1}**
+      <grid columns={2} gap={2}>
+        {#each words.slice(c[0],c[1]) as w,k}
+          <grid-item>
+            <box gap={1}>
+              <caption>Word {c[0]+k+1}</caption>
+              <input pill value={values[c[0]+k]} placeholder={`Word ${c[0]+k+1}`} onChange={v=>{setValues(old=>old.map((x,i)=>i===c[0]+k?v:x));setChecked(false)}}/>
+            </box>
+          </grid-item>
+        {/each}
+      </grid>
+    </box>
+  {/each}
+  <divider color="subtle"/>
+  <row align="center" justify="between">
+    **逐词匹配**
+    <title size="xl" tabularNums>{score}/16</title>
+  </row>
+  <button block onClick={()=>{setChecked(true);setHistory(old=>[...old,{answers:[...values],score}])}}>检查填写</button>
+  {#if checked}
+    <box background="surface-secondary" radius="md" padding={3} gap={2}>
+      <badge color={score===16?"success":"warning"}>{score===16?"全部正确":"仍有需要修正的词"}</badge>
+      <text size="sm">本次记录：{score}/16。原始输入已保留。</text>
+      <button block onClick={()=>GenUI.issueNewTurn("pronoun Stage 04 完成。逐词作答记录："+JSON.stringify(history)+"。请继续 Stage 05 Lexical Anatomy，保留原定讲解图和交互，再进入三轮默写。")}>进入 Stage 05 · Lexical Anatomy</button>
+    </box>
+  {/if}
+</box>

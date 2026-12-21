@@ -1,0 +1,35 @@
+# SIEG2 · Vocabulary Camp 008 — pronoun
+
+<badge color="info">Stage 02 · Active Syntax Deconstruction</badge>
+
+**Reference definition**
+
+> A type of noun that typically refers to people or things without naming or describing them.
+
+现在请你自己做括号分析。先不看教师答案。
+
+{@body const original="A type of noun that typically refers to people or things without naming or describing them."}
+{@body const [draft,setDraft]=DIL.useState(original)}
+{@body const [submitted,setSubmitted]=DIL.useState(false)}
+<box border radius="lg" padding={3} gap={3}>
+  **你的任务**
+
+  1. 找出整个 NP 的 Head。
+  2. 找出修饰 Head 的 Relative Clause。
+  3. 找出 Relative Clause 内部的 Subject 和 Predicate。
+  4. 分析 without naming or describing them 的内部结构。
+
+  <divider color="subtle"/>
+  <text weight="medium">Bracket analysis</text>
+  <textarea value={draft} onChange={v=>{setDraft(v);setSubmitted(false)}} rows={6}/>
+  {#if submitted}
+    <box background="surface-secondary" radius="md" padding={3}>
+      **已提交原始分析。**
+
+      {draft}
+    </box>
+    <button block onClick={()=>GenUI.issueNewTurn("SIEG2 Vocabulary Camp 008 · pronoun · Stage 02 学生原始括号分析：\n"+draft+"\n请进行句法批改，逐层讲解并进入 Stage 03 Understand。")}>提交教师批改</button>
+  {:else}
+    <button block disabled={!draft.trim()} onClick={()=>setSubmitted(true)}>提交句法分析</button>
+  {/if}
+</box>

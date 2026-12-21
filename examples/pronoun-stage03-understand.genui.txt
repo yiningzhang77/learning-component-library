@@ -1,0 +1,36 @@
+# Stage 03 · Understand
+
+现在我们把整句的意思真正串起来。
+
+<box border radius="lg" padding={3} gap={3}>
+  <title size="lg">What is a pronoun?</title>
+  <box background="surface-secondary" radius="md" padding={3}>
+    **A type of noun**
+
+    一种名词类型
+  </box>
+  <icon name="arrow-down" color="secondary"/>
+  <box background="surface-secondary" radius="md" padding={3}>
+    **that typically refers to people or things**
+
+    通常用来指代人或事物
+  </box>
+  <icon name="arrow-down" color="secondary"/>
+  <box background="surface-secondary" radius="md" padding={3}>
+    **without naming or describing them**
+
+    而不直接给它们命名或描述它们
+  </box>
+</box>
+
+举个例子：
+
+- Sarah is here. → Sarah 是直接命名。
+- She is here. → She 指代 Sarah，没有重复她的名字。
+
+再看：
+
+- I bought a book. The book is interesting.
+- I bought a book. It is interesting.
+
+第二句里的 `it` 就是 pronoun。

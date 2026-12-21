@@ -16,3 +16,7 @@
 
 - [lexeme](../sources/p001-v0.2-lexeme.genui.txt) 与 [cluster](../sources/p001-v0.2-cluster.genui.txt)：优先保留文件顶端的 `chunks`、`ranges`、`spans` 与共享状态；再找 `Integrated Diagram`、`Scaffold Fading`、`Revisit` 对应区块。单独复制界面片段不能得到完整可运行卡。
 - [Lincoln v0.1](../sources/p001-v0.1-lincoln-batch.genui.txt)：查看复测和记录导出；不作当前视觉标准。
+
+## 新增分支实跑来源
+
+[查看按 Stage 整理的「搬入第二章」分支](DIALOGUE-BRANCH.md)，包括正例、分段交接与已知漂移。
