@@ -10,6 +10,6 @@
 | 03 | [Understand 原回答选段](../examples/pronoun-stage03-understand.genui.txt) | 原样保留讲完后回到整句的那一段。没有纳入个体批改或把 that 标为主语的旧答法。 |
 | 04 | [determinative 连贯卡的 04 段](../sources/dialogue-branch/determinative-continuous.genui.txt) | 主范本只取 04 与必要的共用坐标和状态；按现行 Doc 验收。pronoun 暂无符合全套标准的新实现。 |
 | 05–09 | 连贯版内已有讲解、支架及回顾代码 | 当前以新版流程说明为准，05 按需。pronoun 分段版在本次导出中未完成这些步骤。 |
-| 10 | 本分支未新增可运行的自适应批量版 | 已有旧版容器参照及新版规则不变。 |
+| 10 | [单词复测规范](10-single-word-review.md) | 当前改为按范围一次一词，自选支架；旧批量做法不再作为前提。本分支没有新增已验收的单词复测组件。 |
 
 `.genui.txt` 是对话交互源码，不是独立 HTML。未重新运行对话组件。
